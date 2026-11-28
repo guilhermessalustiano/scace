@@ -1,0 +1,33 @@
+# Desenvolvimento: docker compose -f compose.yaml -f compose.dev.yaml up --build
+# Frontend: http://localhost:5173 · Backend: http://localhost:3001 · MySQL: localhost:3307
+services:
+  db:
+    ports:
+      - "${DB_PORT:-3307}:3306"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+
+  backend:
+    build:
+      target: dev
+    environment:
+      NODE_ENV: development
+      # Banco shadow usado por `prisma migrate dev` (criado por db/init)
+      SHADOW_DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/scace_shadow
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build:
+      target: dev
+    environment:
+      API_PROXY_TARGET: http://backend:3001
+      VITE_USE_POLLING: "true"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports: !override
+      - "5173:5173"
