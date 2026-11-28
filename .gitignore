@@ -1,0 +1,5 @@
+# Variáveis de ambiente do Docker Compose (contém senhas)
+.env
+
+# Dumps de banco de dados (contêm dados pessoais e hashes de senha)
+db/dump/
