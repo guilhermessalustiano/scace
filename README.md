@@ -17,9 +17,70 @@ Sistema web desenvolvido com o objetivo de facilitar o cálculo de custos para e
 | Frontend   | React, Vite, Tailwind CSS v4, TanStack Table, Axios |
 | Backend    | Node.js, Express, Prisma ORM, JWT, bcrypt |
 | Banco      | MySQL / MariaDB                   |
-| Produção   | Nginx, PM2                        |
+| Produção   | Docker Compose (MySQL 8.4, Nginx) ou Nginx + PM2 |
 
-## Instalação
+## Instalação com Docker (recomendado)
+
+### Requisitos
+
+- **Docker** com o plugin **Docker Compose** v2
+
+### Configuração
+
+```bash
+git clone https://github.com/guilhermessalustiano/scace.git
+cd scace
+cp .env.example .env   # preencha senhas, JWT_SECRET e o admin inicial
+```
+
+Use apenas letras e números nas senhas do MySQL (elas entram na `DATABASE_URL`).
+
+### Produção
+
+```bash
+docker compose up -d --build
+```
+
+- Sobe o MySQL 8.4, o backend e o frontend (Nginx) em `http://localhost` (porta definida por `HTTP_PORT`).
+- Ao iniciar, o backend aplica as migrations (`prisma migrate deploy`) e, se não houver nenhum usuário, cria o admin definido em `ADMIN_*`.
+- Os dados ficam no volume `db_data` e sobrevivem a `docker compose down`. **`docker compose down -v` apaga o banco.**
+
+### Desenvolvimento
+
+```bash
+docker compose -f compose.yaml -f compose.dev.yaml up --build
+```
+
+| Serviço  | Endereço                |
+|----------|-------------------------|
+| Frontend | http://localhost:5173   |
+| Backend  | http://localhost:3001   |
+| MySQL    | localhost:3307          |
+
+O código de `backend/` e `frontend/` é montado nos containers, com hot reload. Para criar uma migration:
+
+```bash
+docker compose exec backend npx prisma migrate dev --name nome_da_migration
+```
+
+Após alterar dependências (`package.json`), recrie os containers: `docker compose -f compose.yaml -f compose.dev.yaml up --build -V`.
+
+### Importar um dump existente (MariaDB/MySQL)
+
+```bash
+scripts/import-dump.sh db/dump/scace_dump.sql
+docker compose up -d
+```
+
+A pasta `db/dump/` é ignorada pelo git. Para migrar o servidor de produção atual, siga [docs/docker-migration.md](docs/docker-migration.md).
+
+### Backup
+
+```bash
+docker compose exec -T db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction "$MYSQL_DATABASE"' > db/dump/backup.sql
+```
+
+## Instalação manual (sem Docker)
 
 ### Requisitos:
 
