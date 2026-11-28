@@ -12,8 +12,13 @@ export default defineConfig({
 
   server: {
     proxy: {
-      '/api': 'http://localhost:3001'
-    }
+      // No Docker (compose.dev.yaml) aponta para http://backend:3001
+      '/api': process.env.API_PROXY_TARGET || 'http://localhost:3001'
+    },
+    watch: {
+      // Polling para detectar mudanças em volumes montados no Docker
+      usePolling: process.env.VITE_USE_POLLING === 'true',
+    },
   }
 })
 
