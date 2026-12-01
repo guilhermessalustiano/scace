@@ -44,6 +44,9 @@ router.get('/', async (req, res) => {
     const entregasRealizadas = realizadas.length;
     const entregasNaoRealizadas = rotas.length - realizadas.length;
 
+    // Pontuação do mês: soma dos pontos das rotas realizadas.
+    const pontuacaoTotal = realizadas.reduce((soma, r) => soma + (r.pontuacao || 0), 0);
+
     // Ranking de agências (quantidade de rotas por agência)
     const contagemPorAgencia = {};
     for (const rota of realizadas) {
@@ -84,6 +87,7 @@ router.get('/', async (req, res) => {
       entregas: {
         realizadas: entregasRealizadas,
         naoRealizadas: entregasNaoRealizadas,
+        pontuacao: pontuacaoTotal,
         rankingAgencias,
       },
       combustivel: {
