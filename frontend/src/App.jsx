@@ -9,6 +9,7 @@ import Agencias from './pages/Agencias';
 import Veiculos from './pages/Veiculos';
 import Rotas from './pages/Rotas';
 import Custos from './pages/Custos';
+import Bonus from './pages/Bonus';
 import { eAdmin } from './auth';
 
 function App() {
@@ -71,6 +72,7 @@ function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/rotas" element={<Rotas />} />
               <Route path="/custos" element={<Custos />} />
+              <Route path="/bonus" element={<Bonus />} />
               <Route path="/agencias" element={<Agencias />} />
               <Route path="/veiculos" element={<Veiculos />} />
               {eAdmin() && <Route path="/usuarios" element={<Usuarios />} />}

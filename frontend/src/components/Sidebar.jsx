@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   LayoutDashboard, Route, DollarSign, Building2,
-  Truck, Users, LogOut, Menu, X
+  Truck, Users, LogOut, Menu, X, Gift
 } from 'lucide-react';
 import { eAdmin, getPapel, rotuloPapel } from '../auth';
 
@@ -10,6 +10,7 @@ const navItems = [
   { to: '/',         label: 'Dashboard', icon: LayoutDashboard },
   { to: '/rotas',    label: 'Rotas',     icon: Route           },
   { to: '/custos',   label: 'Custos',    icon: DollarSign      },
+  { to: '/bonus',    label: 'Bônus',     icon: Gift            },
   { to: '/agencias', label: 'Agências',  icon: Building2       },
   { to: '/veiculos', label: 'Veículos',  icon: Truck           },
   { to: '/usuarios', label: 'Usuários',  icon: Users, soAdmin: true },

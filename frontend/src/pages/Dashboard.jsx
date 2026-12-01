@@ -40,7 +40,7 @@ function formatarDataExtenso(data) {
 
 // --- Subcomponentes em escopo de módulo (evita remount em cada render) ---
 
-function CardMetrica({ icone: Icone, label, valor, corIcone }) {
+function CardMetrica({ icone: Icone, label, valor, corIcone, detalhe }) {
   return (
     <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 flex items-start gap-4 shadow-sm">
       <div className={`p-3 rounded-lg ${corIcone}`}>
@@ -51,6 +51,9 @@ function CardMetrica({ icone: Icone, label, valor, corIcone }) {
         <span className="text-2xl font-semibold text-gray-800 dark:text-gray-100">
           {valor}
         </span>
+        {detalhe && (
+          <span className="text-xs text-gray-500 dark:text-gray-400 mt-1">{detalhe}</span>
+        )}
       </div>
     </div>
   );
@@ -280,6 +283,11 @@ export default function Dashboard() {
                 label="Faturamento bruto no mês"
                 valor={formatarMoeda(dados.financeiro.faturamentoBruto)}
                 corIcone="bg-indigo-500"
+                detalhe={
+                  dados.financeiro.bonus > 0
+                    ? `Rotas ${formatarMoeda(dados.financeiro.faturamentoRotas)} + bônus ${formatarMoeda(dados.financeiro.bonus)}`
+                    : null
+                }
               />
               <CardMetrica
                 icone={Wallet}
