@@ -8,8 +8,9 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import api from '../services/api';
+import { PAPEIS, rotuloPapel } from '../auth';
 
-const EMPTY_FORM = { nome: '', email: '', username: '', telefone: '', senha: '' };
+const EMPTY_FORM = { nome: '', email: '', username: '', telefone: '', senha: '', papel: 'VISUALIZADOR' };
 
 // ── Componentes de UI ────────────────────────────────────────────────────────
 
@@ -136,7 +137,7 @@ export default function Usuarios() {
 
   const abrirEditar = (usuario) => {
     setSelecionado(usuario);
-    setForm({ nome: usuario.nome, email: usuario.email, username: usuario.username, telefone: usuario.telefone ?? '', senha: '' });
+    setForm({ nome: usuario.nome, email: usuario.email, username: usuario.username, telefone: usuario.telefone ?? '', senha: '', papel: usuario.papel ?? 'VISUALIZADOR' });
     setErro(''); setModal('editar');
   };
 
@@ -158,7 +159,7 @@ export default function Usuarios() {
   const salvarEditar = async () => {
     if (!form.nome || !form.email) { setErro('Nome e e-mail são obrigatórios.'); return; }
     setSalvando(true);
-    const payload = { nome: form.nome, email: form.email, telefone: form.telefone };
+    const payload = { nome: form.nome, email: form.email, telefone: form.telefone, papel: form.papel };
     if (form.senha) payload.senha = form.senha;
     try {
       await api.put(`/usuarios/${selecionado.id}`, payload);
@@ -182,6 +183,7 @@ export default function Usuarios() {
     { accessorKey: 'nome', header: 'Nome' },
     { accessorKey: 'email', header: 'E-mail' },
     { accessorKey: 'telefone', header: 'Telefone', cell: ({ row }) => row.original.telefone || '—' },
+    { accessorKey: 'papel', header: 'Papel', cell: ({ row }) => rotuloPapel(row.original.papel) },
     {
       id: 'acoes', header: '', enableSorting: false, size: 100,
       cell: ({ row }) => (
@@ -366,6 +368,13 @@ export default function Usuarios() {
               <label className={labelCls}>Senha</label>
               <input className={inputCls} type="password" value={form.senha} onChange={e => setForm(f => ({ ...f, senha: e.target.value }))} placeholder="Senha inicial" />
             </div>
+            <div>
+              <label className={labelCls}>Papel</label>
+              <select className={inputCls} value={form.papel} onChange={e => setForm(f => ({ ...f, papel: e.target.value }))}>
+                {PAPEIS.map(p => <option key={p.valor} value={p.valor}>{p.rotulo}</option>)}
+              </select>
+              <p className={hintCls}>Visualizador só consulta; Editor cadastra e altera dados; Administrador também gerencia usuários.</p>
+            </div>
           </div>
           <ModalFooter>
             <BtnCancelar onClick={fecharModal} />
@@ -405,6 +414,13 @@ export default function Usuarios() {
               </label>
               <input className={inputCls} type="password" value={form.senha} onChange={e => setForm(f => ({ ...f, senha: e.target.value }))} placeholder="Deixe em branco para manter" />
               <p className={hintCls}>Preencha apenas se quiser alterar a senha.</p>
+            </div>
+            <div>
+              <label className={labelCls}>Papel</label>
+              <select className={inputCls} value={form.papel} onChange={e => setForm(f => ({ ...f, papel: e.target.value }))}>
+                {PAPEIS.map(p => <option key={p.valor} value={p.valor}>{p.rotulo}</option>)}
+              </select>
+              <p className={hintCls}>Visualizador só consulta; Editor cadastra e altera dados; Administrador também gerencia usuários.</p>
             </div>
           </div>
           <ModalFooter>

@@ -4,6 +4,7 @@ import {
   LayoutDashboard, Route, DollarSign, Building2,
   Truck, Users, LogOut, Menu, X
 } from 'lucide-react';
+import { eAdmin, getPapel, rotuloPapel } from '../auth';
 
 const navItems = [
   { to: '/',         label: 'Dashboard', icon: LayoutDashboard },
@@ -11,7 +12,7 @@ const navItems = [
   { to: '/custos',   label: 'Custos',    icon: DollarSign      },
   { to: '/agencias', label: 'Agências',  icon: Building2       },
   { to: '/veiculos', label: 'Veículos',  icon: Truck           },
-  { to: '/usuarios', label: 'Usuários',  icon: Users           },
+  { to: '/usuarios', label: 'Usuários',  icon: Users, soAdmin: true },
 ];
 
 function Sidebar({ onLogout, darkMode, onToggleDarkMode }) {
@@ -40,7 +41,7 @@ function Sidebar({ onLogout, darkMode, onToggleDarkMode }) {
 
         {/* Nav */}
         <nav className="flex flex-col gap-2 flex-1">
-          {navItems.map(({ to, label, icon: Icon }) => (
+          {navItems.filter(item => !item.soAdmin || eAdmin()).map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
@@ -53,8 +54,13 @@ function Sidebar({ onLogout, darkMode, onToggleDarkMode }) {
           ))}
         </nav>
 
-        {/* Rodapé: tema + sair */}
+        {/* Rodapé: papel + tema + sair */}
         <div className="flex flex-col gap-2 mt-2">
+          {open && (
+            <span className="px-2 text-xs font-semibold uppercase tracking-wide text-black/60 whitespace-nowrap">
+              {rotuloPapel(getPapel())}
+            </span>
+          )}
           <button
             onClick={onToggleDarkMode}
             className="flex items-center gap-3 hover:bg-slate-950 hover:dark:bg-slate-100 px-2 py-2 rounded w-full text-left hover:dark:text-black hover:text-white"

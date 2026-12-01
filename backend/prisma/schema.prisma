@@ -22,8 +22,15 @@ model Usuario {
   email       String   @unique
   senha_hash  String
   telefone    String
+  papel       Papel    @default(VISUALIZADOR)
 
   rotas Rota[]
+}
+
+enum Papel {
+  VISUALIZADOR
+  EDITOR
+  ADMIN
 }
 
 model Veiculo {

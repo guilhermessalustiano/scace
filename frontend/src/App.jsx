@@ -9,6 +9,7 @@ import Agencias from './pages/Agencias';
 import Veiculos from './pages/Veiculos';
 import Rotas from './pages/Rotas';
 import Custos from './pages/Custos';
+import { eAdmin } from './auth';
 
 function App() {
   const [darkMode, setDarkMode] = useState(false);
@@ -22,7 +23,8 @@ function App() {
       try {
         const decoded = jwtDecode(token);
         const agora = Date.now() / 1000;
-        if (decoded.exp > agora) {
+        // Tokens anteriores à versão com papéis não têm `papel`: pede novo login.
+        if (decoded.exp > agora && decoded.papel) {
           setAutenticado(true); // token ainda válido
         } else {
           localStorage.removeItem('token');
@@ -71,7 +73,7 @@ function App() {
               <Route path="/custos" element={<Custos />} />
               <Route path="/agencias" element={<Agencias />} />
               <Route path="/veiculos" element={<Veiculos />} />
-              <Route path="/usuarios" element={<Usuarios />} />
+              {eAdmin() && <Route path="/usuarios" element={<Usuarios />} />}
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </main>

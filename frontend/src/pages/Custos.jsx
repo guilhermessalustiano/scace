@@ -8,6 +8,7 @@ import {
   flexRender,
 } from '@tanstack/react-table';
 import api from '../services/api';
+import { podeEditar } from '../auth';
 
 const fmtData  = (s) => s ? new Date(s).toLocaleDateString('pt-BR', { timeZone: 'UTC' }) : '—';
 const fmtMoeda = (v) => v != null ? `R$ ${Number(v).toFixed(2).replace('.', ',')}` : '—';
@@ -270,7 +271,7 @@ export default function Custos() {
         </div>
       ),
     },
-  ], []);
+  ].filter(c => c.id !== 'acoes' || podeEditar()), []);
 
   const table = useReactTable({
     data: calculados, columns,
@@ -330,17 +331,19 @@ export default function Custos() {
                         <td className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50 text-gray-800 dark:text-gray-200">{r.consumo_kml} km/l</td>
                         <td className="px-4 py-3 border-b border-gray-100 dark:border-gray-700/50">
                           <div className="flex justify-end">
-                            <button
-                              onClick={() => abrirCalc(r)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-yellow-300 hover:bg-yellow-400 text-gray-900 transition"
-                            >
-                              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                                <rect x="4" y="2" width="16" height="20" rx="2"/>
-                                <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/>
-                                <line x1="8" y1="14" x2="12" y2="14"/>
-                              </svg>
-                              Calcular
-                            </button>
+                            {podeEditar() && (
+                              <button
+                                onClick={() => abrirCalc(r)}
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-yellow-300 hover:bg-yellow-400 text-gray-900 transition"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                  <rect x="4" y="2" width="16" height="20" rx="2"/>
+                                  <line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/>
+                                  <line x1="8" y1="14" x2="12" y2="14"/>
+                                </svg>
+                                Calcular
+                              </button>
+                            )}
                           </div>
                         </td>
                       </tr>
