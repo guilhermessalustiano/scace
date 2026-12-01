@@ -37,11 +37,16 @@ router.get('/', async (req, res) => {
     });
 
     // --- Entregas ---
-    const entregasRealizadas = rotas.length;
+    // Rotas canceladas contam como não realizadas (e não como feitas), mas
+    // continuam nos totais de km, consumo, combustível e faturamento: houve
+    // deslocamento até a agência e pode haver um valor recebido.
+    const realizadas = rotas.filter((r) => r.status !== 'CANCELADA');
+    const entregasRealizadas = realizadas.length;
+    const entregasNaoRealizadas = rotas.length - realizadas.length;
 
     // Ranking de agências (quantidade de rotas por agência)
     const contagemPorAgencia = {};
-    for (const rota of rotas) {
+    for (const rota of realizadas) {
       const nomeAgencia = rota.agencia?.nome || 'Desconhecida';
       contagemPorAgencia[nomeAgencia] = (contagemPorAgencia[nomeAgencia] || 0) + 1;
     }
@@ -72,6 +77,7 @@ router.get('/', async (req, res) => {
       referencia, // ex: "2026-06"
       entregas: {
         realizadas: entregasRealizadas,
+        naoRealizadas: entregasNaoRealizadas,
         rankingAgencias,
       },
       combustivel: {

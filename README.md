@@ -7,7 +7,7 @@ Sistema web desenvolvido com o objetivo de facilitar o cálculo de custos para e
 - Controle de usuários
 - Gerenciamento de veículos disponíveis
 - Cadastro de agências de retirada de mercadorias
-- Controle de rotas realizadas
+- Controle de rotas realizadas e não realizadas (canceladas mantêm valor, distância e custo, mas não contam como rotas feitas)
 - Cálculo de custo de combustível por rota
 
 ## Tecnologias

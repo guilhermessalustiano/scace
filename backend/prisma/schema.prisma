@@ -61,6 +61,7 @@ model Rota {
   hora_marcada  String
   hora_inicio   String
   hora_fim      String
+  status        StatusRota @default(REALIZADA)
   distancia_km  Float
   consumo_kml   Float
   valor         Float
@@ -69,6 +70,11 @@ model Rota {
   agencia Agencia @relation(fields: [fk_agencia], references: [id])
   veiculo Veiculo @relation(fields: [veiculo_placa], references: [placa])
   custo   Custo?
+}
+
+enum StatusRota {
+  REALIZADA
+  CANCELADA
 }
 
 model Custo {
