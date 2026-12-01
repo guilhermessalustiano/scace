@@ -97,3 +97,12 @@ model Endereco_agencia {
 
   agencia Agencia @relation(fields: [fk_agencia], references: [id])
 }
+
+// Bônus em dinheiro recebido no mês (não ligado a uma rota).
+// Soma ao faturamento bruto do mês da `data`.
+model Bonus {
+  id        Int      @id @default(autoincrement())
+  data      DateTime @db.Date
+  valor     Float
+  descricao String
+}

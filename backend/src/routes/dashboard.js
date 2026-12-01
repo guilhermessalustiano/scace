@@ -70,7 +70,13 @@ router.get('/', async (req, res) => {
     );
 
     // --- Financeiro ---
-    const faturamentoBruto = rotas.reduce((soma, r) => soma + (r.valor || 0), 0);
+    // Bônus em dinheiro do mês somam ao faturamento bruto (e, portanto, ao líquido).
+    const bonus = await prisma.bonus.findMany({
+      where: { data: { gte: inicio, lt: fim } },
+    });
+    const totalBonus = bonus.reduce((soma, b) => soma + (b.valor || 0), 0);
+    const faturamentoRotas = rotas.reduce((soma, r) => soma + (r.valor || 0), 0);
+    const faturamentoBruto = faturamentoRotas + totalBonus;
     const faturamentoLiquido = faturamentoBruto - gastoCombustivel;
 
     res.json({
@@ -87,6 +93,8 @@ router.get('/', async (req, res) => {
       },
       financeiro: {
         faturamentoBruto: Number(faturamentoBruto.toFixed(2)),
+        faturamentoRotas: Number(faturamentoRotas.toFixed(2)),
+        bonus: Number(totalBonus.toFixed(2)),
         faturamentoLiquido: Number(faturamentoLiquido.toFixed(2)),
       },
     });

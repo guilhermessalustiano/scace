@@ -9,6 +9,7 @@ const agenciasRoutes = require('./routes/agencias');
 const rotasRoutes    = require('./routes/rotas');
 const custosRoutes   = require('./routes/custos');
 const dashboardRoutes = require('./routes/dashboard');
+const bonusRoutes     = require('./routes/bonus');
 
 const authMiddleware = require('./../middleware/auth');
 const { escritaExige } = require('./../middleware/papel');
@@ -30,6 +31,7 @@ app.use('/api/veiculos',  authMiddleware, escritaExige('EDITOR'), veiculosRoutes
 app.use('/api/agencias',  authMiddleware, escritaExige('EDITOR'), agenciasRoutes);
 app.use('/api/rotas',     authMiddleware, escritaExige('EDITOR'), rotasRoutes);
 app.use('/api/custos',    authMiddleware, escritaExige('EDITOR'), custosRoutes);
+app.use('/api/bonus',     authMiddleware, escritaExige('EDITOR'), bonusRoutes);
 app.use('/api/dashboard', authMiddleware, dashboardRoutes);
 
 // Health check
