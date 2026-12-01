@@ -72,7 +72,11 @@ scripts/import-dump.sh db/dump/scace_dump.sql
 docker compose up -d
 ```
 
-A pasta `db/dump/` é ignorada pelo git. Para migrar o servidor de produção atual, siga [docs/docker-migration.md](docs/docker-migration.md).
+A pasta `db/dump/` é ignorada pelo git. Para migrar a produção atual para a VPS ARM, siga [docs/docker-migration.md](docs/docker-migration.md).
+
+### Servidores ARM (arm64)
+
+As imagens base (Node, MySQL, Nginx) são multi-arquitetura. Rode `docker compose build` na própria máquina ARM para que o Prisma e o bcrypt usem os binários arm64. Para gerar as imagens em outra arquitetura, use `docker buildx build --platform linux/arm64`.
 
 ### Backup
 
