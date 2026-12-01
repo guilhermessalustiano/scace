@@ -9,6 +9,56 @@ const includeUsuario = {
   veiculo: true,
 };
 
+const STATUS_VALIDOS = ['REALIZADA', 'CANCELADA'];
+
+const numeroOuNulo = (v) => {
+  if (v === undefined || v === null || v === '') return null;
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : NaN;
+};
+
+// Monta os dados da rota a partir do corpo da requisição.
+// Rota realizada exige distância, consumo e valor; rota cancelada não tem
+// essas métricas (ficam nulas) e não entra no faturamento nem nos custos.
+function montarDadosRota(body) {
+  const { fk_usuario, fk_agencia, veiculo_placa, dia, hora_marcada, hora_inicio, hora_fim } = body;
+  const status = body.status ?? 'REALIZADA';
+  if (!STATUS_VALIDOS.includes(status)) {
+    return { erro: 'Status inválido. Use REALIZADA ou CANCELADA.' };
+  }
+
+  const dados = {
+    fk_usuario: Number(fk_usuario),
+    fk_agencia: Number(fk_agencia),
+    veiculo_placa,
+    dia: new Date(dia),
+    hora_marcada: hora_marcada ?? '',
+    hora_inicio: hora_inicio ?? '',
+    hora_fim: hora_fim ?? '',
+    status,
+    distancia_km: null,
+    consumo_kml: null,
+    valor: null,
+  };
+
+  if (status === 'REALIZADA') {
+    const distancia_km = numeroOuNulo(body.distancia_km);
+    const consumo_kml = numeroOuNulo(body.consumo_kml);
+    const valor = numeroOuNulo(body.valor);
+    if ([distancia_km, consumo_kml, valor].some((n) => n === null || Number.isNaN(n))) {
+      return { erro: 'Rota realizada precisa de distância, consumo e valor.' };
+    }
+    if (consumo_kml <= 0) return { erro: 'O consumo (km/l) deve ser maior que zero.' };
+    Object.assign(dados, { distancia_km, consumo_kml, valor });
+  } else {
+    // Cancelada: sem horário de início/fim
+    dados.hora_inicio = '';
+    dados.hora_fim = '';
+  }
+
+  return { dados };
+}
+
 // Listar todas
 router.get('/', async (req, res) => {
   try {
@@ -38,22 +88,10 @@ router.get('/:id', async (req, res) => {
  
 // Criar
 router.post('/', async (req, res) => {
-  const { fk_usuario, fk_agencia, veiculo_placa, dia, hora_marcada, hora_inicio, hora_fim, distancia_km, consumo_kml, valor } = req.body;
+  const { dados, erro } = montarDadosRota(req.body);
+  if (erro) return res.status(400).json({ message: erro });
   try {
-    const rota = await prisma.rota.create({
-      data: {
-        fk_usuario: Number(fk_usuario),
-        fk_agencia: Number(fk_agencia),
-        veiculo_placa,
-        dia: new Date(dia),
-        hora_marcada,
-        hora_inicio,
-        hora_fim,
-        distancia_km: parseFloat(distancia_km),
-        consumo_kml: parseFloat(consumo_kml),
-        valor: parseFloat(valor),
-      },
-    });
+    const rota = await prisma.rota.create({ data: dados });
     res.status(201).json(rota);
   } catch (e) {
     if (e.code === 'P2003') return res.status(409).json({ message: 'Usuário, agência ou veículo não encontrado.' });
@@ -63,24 +101,18 @@ router.post('/', async (req, res) => {
  
 // Editar
 router.put('/:id', async (req, res) => {
-  const { fk_usuario, fk_agencia, veiculo_placa, dia, hora_marcada, hora_inicio, hora_fim, distancia_km, consumo_kml, valor } = req.body;
+  const id = Number(req.params.id);
+  const { dados, erro } = montarDadosRota(req.body);
+  if (erro) return res.status(400).json({ message: erro });
   try {
-    const rota = await prisma.rota.update({
-      where: { id: Number(req.params.id) },
-      data: {
-        fk_usuario: Number(fk_usuario),
-        fk_agencia: Number(fk_agencia),
-        veiculo_placa,
-        dia: new Date(dia),
-        hora_marcada,
-        hora_inicio,
-        hora_fim,
-        distancia_km: parseFloat(distancia_km),
-        consumo_kml: parseFloat(consumo_kml),
-        valor: parseFloat(valor),
-      },
-    });
-    res.json(rota);
+    const operacoes = [];
+    // Rota cancelada não tem custo de combustível: remove o custo já calculado
+    if (dados.status === 'CANCELADA') {
+      operacoes.push(prisma.custo.deleteMany({ where: { fk_rota: id } }));
+    }
+    operacoes.push(prisma.rota.update({ where: { id }, data: dados }));
+    const resultado = await prisma.$transaction(operacoes);
+    res.json(resultado[resultado.length - 1]);
   } catch (e) {
     if (e.code === 'P2025') return res.status(404).json({ message: 'Rota não encontrada.' });
     if (e.code === 'P2003') return res.status(409).json({ message: 'Usuário, agência ou veículo não encontrado.' });

@@ -23,7 +23,7 @@ router.get('/', async (req, res) => {
     const fim = new Date(ano, mesNum, 1); // primeiro dia do mês seguinte
 
     // Busca todas as rotas do mês com o custo relacionado e a agência
-    const rotas = await prisma.rota.findMany({
+    let rotas = await prisma.rota.findMany({
       where: {
         dia: {
           gte: inicio,
@@ -37,7 +37,12 @@ router.get('/', async (req, res) => {
     });
 
     // --- Entregas ---
+    // Rotas canceladas contam como não realizadas e ficam fora de todos os
+    // totais (km, consumo, combustível e faturamento).
+    const canceladas = rotas.filter((r) => r.status === 'CANCELADA');
+    rotas = rotas.filter((r) => r.status !== 'CANCELADA');
     const entregasRealizadas = rotas.length;
+    const entregasNaoRealizadas = canceladas.length;
 
     // Ranking de agências (quantidade de rotas por agência)
     const contagemPorAgencia = {};
@@ -72,6 +77,7 @@ router.get('/', async (req, res) => {
       referencia, // ex: "2026-06"
       entregas: {
         realizadas: entregasRealizadas,
+        naoRealizadas: entregasNaoRealizadas,
         rankingAgencias,
       },
       combustivel: {

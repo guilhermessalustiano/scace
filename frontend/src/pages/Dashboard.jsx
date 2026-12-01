@@ -9,6 +9,7 @@ import {
   TrendingUp,
   ChevronLeft,
   ChevronRight,
+  XCircle,
 } from 'lucide-react';
 
 // --- Helpers de data/mês, fora do componente (módulo) ---
@@ -219,12 +220,20 @@ export default function Dashboard() {
           <section>
             <SecaoTitulo>Entregas</SecaoTitulo>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <CardMetrica
-                icone={Truck}
-                label="Entregas feitas neste mês"
-                valor={dados.entregas.realizadas}
-                corIcone="bg-blue-500"
-              />
+              <div className="flex flex-col gap-4">
+                <CardMetrica
+                  icone={Truck}
+                  label="Rotas realizadas neste mês"
+                  valor={dados.entregas.realizadas}
+                  corIcone="bg-blue-500"
+                />
+                <CardMetrica
+                  icone={XCircle}
+                  label="Rotas não realizadas (canceladas)"
+                  valor={dados.entregas.naoRealizadas ?? 0}
+                  corIcone="bg-red-500"
+                />
+              </div>
               <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin size={18} className="text-gray-500 dark:text-gray-400" />

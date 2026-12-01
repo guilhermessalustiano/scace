@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 router.get('/pendentes', async (req, res) => {
   try {
     const rotas = await prisma.rota.findMany({
-      where: { custo: null },
+      where: { custo: null, status: 'REALIZADA' },
       include: {
         agencia: { select: { id: true, nome: true } },
         usuario: { select: { id: true, nome: true } },
@@ -24,6 +24,7 @@ router.get('/pendentes', async (req, res) => {
 router.get('/calculados', async (req, res) => {
   try {
     const custos = await prisma.custo.findMany({
+      where: { rota: { status: 'REALIZADA' } },
       include: {
         rota: {
           include: {
@@ -49,6 +50,7 @@ router.post('/', async (req, res) => {
   try {
     const rota = await prisma.rota.findUnique({ where: { id: Number(fk_rota) } });
     if (!rota) return res.status(404).json({ message: 'Rota não encontrada.' });
+    if (rota.status === 'CANCELADA') return res.status(400).json({ message: 'Rota cancelada não tem custo de combustível.' });
 
     const litros = rota.distancia_km / rota.consumo_kml;
     const custo_total = litros * parseFloat(preco_combustivel);
@@ -74,6 +76,7 @@ router.put('/:fk_rota', async (req, res) => {
   try {
     const rota = await prisma.rota.findUnique({ where: { id: fk_rota } });
     if (!rota) return res.status(404).json({ message: 'Rota não encontrada.' });
+    if (rota.status === 'CANCELADA') return res.status(400).json({ message: 'Rota cancelada não tem custo de combustível.' });
 
     const litros = rota.distancia_km / rota.consumo_kml;
     const custo_total = litros * parseFloat(preco_combustivel);

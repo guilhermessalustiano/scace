@@ -11,6 +11,7 @@ import api from '../services/api';
 import { podeEditar } from '../auth';
 
 const EMPTY_FORM = {
+  status: 'REALIZADA',
   fk_usuario: '', fk_agencia: '', veiculo_placa: '',
   dia: '', hora_marcada: '', hora_inicio: '', hora_fim: '',
   distancia_km: '', consumo_kml: '', valor: '',
@@ -87,6 +88,18 @@ const ErroBanner = ({ msg }) => (
   </div>
 );
 
+const BadgeStatus = ({ status }) => (
+  status === 'CANCELADA' ? (
+    <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300">
+      Cancelada
+    </span>
+  ) : (
+    <span className="inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300">
+      Realizada
+    </span>
+  )
+);
+
 const BtnIconPage = ({ onClick, disabled, children }) => (
   <button
     onClick={onClick}
@@ -104,8 +117,38 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
   const labelCls = "block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1";
   const sectionLabelCls = "text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-700 pt-3 mt-1";
 
+  const cancelada = form.status === 'CANCELADA';
+  const opcaoStatusCls = (ativo, cor) =>
+    `flex-1 px-3 py-2 text-sm font-medium rounded-lg border transition ${
+      ativo ? cor : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+    }`;
+
   return (
     <>
+      <div>
+        <label className={labelCls}>Situação</label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setForm(f => ({ ...f, status: 'REALIZADA' }))}
+            className={opcaoStatusCls(!cancelada, 'bg-green-100 border-green-300 text-green-800 dark:bg-green-900/30 dark:border-green-700 dark:text-green-300')}
+          >
+            Realizada
+          </button>
+          <button
+            type="button"
+            onClick={() => setForm(f => ({ ...f, status: 'CANCELADA' }))}
+            className={opcaoStatusCls(cancelada, 'bg-red-100 border-red-300 text-red-800 dark:bg-red-900/30 dark:border-red-700 dark:text-red-300')}
+          >
+            Cancelada
+          </button>
+        </div>
+        {cancelada && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
+            Rota cancelada conta como não realizada: não entra no faturamento nem no custo de combustível.
+          </p>
+        )}
+      </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>Usuário</label>
@@ -129,10 +172,12 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           {veiculos.map(v => <option key={v.placa} value={v.placa}>{v.placa} — {v.marca} {v.modelo}</option>)}
         </select>
       </div>
-      <div>
-        <label className={labelCls}>Valor (R$)</label>
-        <input className={inputCls} type="number" step="1" min="0" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} placeholder="0" />
-      </div>
+      {!cancelada && (
+        <div>
+          <label className={labelCls}>Valor (R$)</label>
+          <input className={inputCls} type="number" step="1" min="0" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} placeholder="0" />
+        </div>
+      )}
 
       <p className={sectionLabelCls}>Horários</p>
       <div className="grid grid-cols-2 gap-3">
@@ -145,6 +190,7 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           <input className={inputCls} type="time" value={form.hora_marcada} onChange={e => setForm(f => ({ ...f, hora_marcada: e.target.value }))} />
         </div>
       </div>
+      {!cancelada && (
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>Hora início</label>
@@ -155,7 +201,10 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           <input className={inputCls} type="time" value={form.hora_fim} onChange={e => setForm(f => ({ ...f, hora_fim: e.target.value }))} />
         </div>
       </div>
+      )}
 
+      {!cancelada && (
+      <>
       <p className={sectionLabelCls}>Métricas</p>
       <div className="grid grid-cols-3 gap-3">
         <div>
@@ -167,6 +216,8 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           <input className={inputCls} type="number" step="0.01" min="0" value={form.consumo_kml} onChange={e => setForm(f => ({ ...f, consumo_kml: e.target.value }))} placeholder="0.00" />
         </div>
       </div>
+      </>
+      )}
     </>
   );
 }
@@ -209,6 +260,7 @@ export default function Rotas() {
   const abrirEditar = (r) => {
     setSelecionado(r);
     setForm({
+      status: r.status ?? 'REALIZADA',
       fk_usuario: String(r.fk_usuario),
       fk_agencia: String(r.fk_agencia),
       veiculo_placa: r.veiculo_placa,
@@ -227,6 +279,7 @@ export default function Rotas() {
   const fecharModal = () => { setModal(null); setSelecionado(null); setErro(''); };
 
   const montarPayload = () => ({
+    status: form.status,
     fk_usuario: Number(form.fk_usuario),
     fk_agencia: Number(form.fk_agencia),
     veiculo_placa: form.veiculo_placa,
@@ -242,6 +295,14 @@ export default function Rotas() {
   const validar = () => {
     if (!form.fk_usuario || !form.fk_agencia || !form.veiculo_placa || !form.dia) {
       setErro('Usuário, agência, veículo e data são obrigatórios.'); return false;
+    }
+    if (form.status === 'REALIZADA') {
+      if (form.distancia_km === '' || form.consumo_kml === '' || form.valor === '') {
+        setErro('Rota realizada precisa de distância, consumo e valor.'); return false;
+      }
+      if (parseFloat(form.consumo_kml) <= 0) {
+        setErro('O consumo (km/l) deve ser maior que zero.'); return false;
+      }
     }
     return true;
   };
@@ -287,6 +348,11 @@ export default function Rotas() {
     { accessorKey: 'veiculo_placa', header: 'Veículo', size: 110 },
     { accessorKey: 'dia', header: 'Data', size: 110, cell: ({ getValue }) => fmtData(getValue()) },
     { accessorKey: 'hora_marcada', header: 'Hora marcada', size: 120 },
+    {
+      id: 'status', header: 'Situação', size: 110,
+      accessorFn: row => row.status === 'CANCELADA' ? 'Cancelada' : 'Realizada',
+      cell: ({ row }) => <BadgeStatus status={row.original.status} />,
+    },
     { accessorKey: 'distancia_km', header: 'Distância', size: 100, cell: ({ getValue }) => getValue() != null ? `${getValue()} km` : '—' },
     { accessorKey: 'valor', header: 'Valor', size: 110, cell: ({ getValue }) => fmtMoeda(getValue()) },
     {
