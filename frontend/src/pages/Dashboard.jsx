@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   XCircle,
+  Star,
 } from 'lucide-react';
 
 // --- Helpers de data/mês, fora do componente (módulo) ---
@@ -235,6 +236,13 @@ export default function Dashboard() {
                   label="Rotas não realizadas (canceladas)"
                   valor={dados.entregas.naoRealizadas ?? 0}
                   corIcone="bg-red-500"
+                />
+                <CardMetrica
+                  icone={Star}
+                  label="Pontuação do mês"
+                  valor={`${(dados.entregas.pontuacao ?? 0).toLocaleString('pt-BR')} pts`}
+                  corIcone="bg-yellow-500"
+                  detalhe="Soma dos pontos das rotas realizadas"
                 />
               </div>
               <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">

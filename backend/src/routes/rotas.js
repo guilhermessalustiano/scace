@@ -20,7 +20,8 @@ const numeroOuNulo = (v) => {
 // Monta os dados da rota a partir do corpo da requisição.
 // Rota cancelada (não realizada) mantém valor, distância e consumo, pois
 // houve deslocamento até a agência e pode haver um valor menor que o habitual.
-// Só não tem hora de início e fim, já que não chegou a ser iniciada.
+// Só não tem hora de início e fim, já que não chegou a ser iniciada,
+// nem pontuação, que é exclusiva de rotas realizadas.
 function montarDadosRota(body) {
   const { fk_usuario, fk_agencia, veiculo_placa, dia, hora_marcada, hora_inicio, hora_fim } = body;
   const status = body.status ?? 'REALIZADA';
@@ -37,6 +38,18 @@ function montarDadosRota(body) {
   if (consumo_kml <= 0) return { erro: 'O consumo (km/l) deve ser maior que zero.' };
 
   const cancelada = status === 'CANCELADA';
+
+  // Pontuação só existe em rota realizada. Vazia conta como 0.
+  let pontuacao = 0;
+  if (!cancelada) {
+    const p = numeroOuNulo(body.pontuacao);
+    if (p !== null) {
+      if (!Number.isInteger(p) || p < 0) {
+        return { erro: 'A pontuação deve ser um número inteiro maior ou igual a zero.' };
+      }
+      pontuacao = p;
+    }
+  }
   return {
     dados: {
       fk_usuario: Number(fk_usuario),
@@ -50,6 +63,7 @@ function montarDadosRota(body) {
       distancia_km,
       consumo_kml,
       valor,
+      pontuacao,
     },
   };
 }

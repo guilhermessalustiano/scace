@@ -65,6 +65,9 @@ model Rota {
   distancia_km  Float
   consumo_kml   Float
   valor         Float
+  // Pontos informados pelo usuário. Só valem para rotas realizadas;
+  // rota cancelada fica sempre com 0.
+  pontuacao     Int        @default(0)
 
   usuario Usuario @relation(fields: [fk_usuario], references: [id])
   agencia Agencia @relation(fields: [fk_agencia], references: [id])

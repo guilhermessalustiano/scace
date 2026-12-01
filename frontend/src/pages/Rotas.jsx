@@ -14,7 +14,7 @@ const EMPTY_FORM = {
   status: 'REALIZADA',
   fk_usuario: '', fk_agencia: '', veiculo_placa: '',
   dia: '', hora_marcada: '', hora_inicio: '', hora_fim: '',
-  distancia_km: '', consumo_kml: '', valor: '',
+  distancia_km: '', consumo_kml: '', valor: '', pontuacao: '',
 };
 
 // ── Componentes de UI — declarados no escopo do módulo ───────────────────────
@@ -159,7 +159,7 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           Rota não realizada (cancelada)
           {cancelada && (
             <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-              Não conta como rota feita no dashboard. Valor, distância, consumo e custo continuam valendo.
+              Não conta como rota feita no dashboard e não gera pontuação. Valor, distância, consumo e custo continuam valendo.
             </span>
           )}
         </span>
@@ -199,6 +199,12 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           <label className={labelCls}>Consumo (km/l)</label>
           <input className={inputCls} type="number" step="0.01" min="0" value={form.consumo_kml} onChange={e => setForm(f => ({ ...f, consumo_kml: e.target.value }))} placeholder="0.00" />
         </div>
+        {!cancelada && (
+          <div>
+            <label className={labelCls}>Pontuação</label>
+            <input className={inputCls} type="number" step="1" min="0" value={form.pontuacao} onChange={e => setForm(f => ({ ...f, pontuacao: e.target.value }))} placeholder="0" />
+          </div>
+        )}
       </div>
     </>
   );
@@ -253,6 +259,7 @@ export default function Rotas() {
       distancia_km: String(r.distancia_km ?? ''),
       consumo_kml: String(r.consumo_kml ?? ''),
       valor: String(r.valor ?? ''),
+      pontuacao: r.status === 'CANCELADA' ? '' : String(r.pontuacao ?? ''),
     });
     setErro(''); setModal('editar');
   };
@@ -272,6 +279,7 @@ export default function Rotas() {
     distancia_km: parseFloat(form.distancia_km),
     consumo_kml: parseFloat(form.consumo_kml),
     valor: parseFloat(form.valor),
+    pontuacao: form.status === 'CANCELADA' || form.pontuacao === '' ? 0 : Number(form.pontuacao),
   });
 
   const validar = () => {
@@ -283,6 +291,12 @@ export default function Rotas() {
     }
     if (parseFloat(form.consumo_kml) <= 0) {
       setErro('O consumo (km/l) deve ser maior que zero.'); return false;
+    }
+    if (form.status !== 'CANCELADA' && form.pontuacao !== '') {
+      const p = Number(form.pontuacao);
+      if (!Number.isInteger(p) || p < 0) {
+        setErro('A pontuação deve ser um número inteiro maior ou igual a zero.'); return false;
+      }
     }
     return true;
   };
@@ -335,6 +349,11 @@ export default function Rotas() {
     },
     { accessorKey: 'distancia_km', header: 'Distância', size: 100, cell: ({ getValue }) => getValue() != null ? `${getValue()} km` : '—' },
     { accessorKey: 'valor', header: 'Valor', size: 110, cell: ({ getValue }) => fmtMoeda(getValue()) },
+    {
+      id: 'pontuacao', header: 'Pontos', size: 90,
+      accessorFn: row => row.status === 'CANCELADA' ? null : (row.pontuacao ?? 0),
+      cell: ({ getValue }) => getValue() ?? '—',
+    },
     {
       id: 'acoes', header: '', enableSorting: false, size: 100,
       cell: ({ row }) => (
