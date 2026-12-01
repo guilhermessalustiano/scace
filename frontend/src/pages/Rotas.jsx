@@ -118,37 +118,9 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
   const sectionLabelCls = "text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-700 pt-3 mt-1";
 
   const cancelada = form.status === 'CANCELADA';
-  const opcaoStatusCls = (ativo, cor) =>
-    `flex-1 px-3 py-2 text-sm font-medium rounded-lg border transition ${
-      ativo ? cor : 'border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-    }`;
 
   return (
     <>
-      <div>
-        <label className={labelCls}>Situação</label>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => setForm(f => ({ ...f, status: 'REALIZADA' }))}
-            className={opcaoStatusCls(!cancelada, 'bg-green-100 border-green-300 text-green-800 dark:bg-green-900/30 dark:border-green-700 dark:text-green-300')}
-          >
-            Realizada
-          </button>
-          <button
-            type="button"
-            onClick={() => setForm(f => ({ ...f, status: 'CANCELADA' }))}
-            className={opcaoStatusCls(cancelada, 'bg-red-100 border-red-300 text-red-800 dark:bg-red-900/30 dark:border-red-700 dark:text-red-300')}
-          >
-            Cancelada
-          </button>
-        </div>
-        {cancelada && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1.5">
-            Rota cancelada conta como não realizada: não entra no faturamento nem no custo de combustível.
-          </p>
-        )}
-      </div>
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>Usuário</label>
@@ -172,12 +144,26 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           {veiculos.map(v => <option key={v.placa} value={v.placa}>{v.placa} — {v.marca} {v.modelo}</option>)}
         </select>
       </div>
-      {!cancelada && (
-        <div>
-          <label className={labelCls}>Valor (R$)</label>
-          <input className={inputCls} type="number" step="1" min="0" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} placeholder="0" />
-        </div>
-      )}
+      <div>
+        <label className={labelCls}>Valor (R$)</label>
+        <input className={inputCls} type="number" step="1" min="0" value={form.valor} onChange={e => setForm(f => ({ ...f, valor: e.target.value }))} placeholder="0" />
+      </div>
+      <label className="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-200 cursor-pointer select-none">
+        <input
+          type="checkbox"
+          className="mt-0.5 w-4 h-4 accent-red-600"
+          checked={cancelada}
+          onChange={e => setForm(f => ({ ...f, status: e.target.checked ? 'CANCELADA' : 'REALIZADA' }))}
+        />
+        <span>
+          Rota não realizada (cancelada)
+          {cancelada && (
+            <span className="block text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              Não conta como rota feita no dashboard. Valor, distância, consumo e custo continuam valendo.
+            </span>
+          )}
+        </span>
+      </label>
 
       <p className={sectionLabelCls}>Horários</p>
       <div className="grid grid-cols-2 gap-3">
@@ -203,8 +189,6 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
       </div>
       )}
 
-      {!cancelada && (
-      <>
       <p className={sectionLabelCls}>Métricas</p>
       <div className="grid grid-cols-3 gap-3">
         <div>
@@ -216,8 +200,6 @@ function FormRota({ form, setForm, usuarios, agencias, veiculos }) {
           <input className={inputCls} type="number" step="0.01" min="0" value={form.consumo_kml} onChange={e => setForm(f => ({ ...f, consumo_kml: e.target.value }))} placeholder="0.00" />
         </div>
       </div>
-      </>
-      )}
     </>
   );
 }
@@ -296,13 +278,11 @@ export default function Rotas() {
     if (!form.fk_usuario || !form.fk_agencia || !form.veiculo_placa || !form.dia) {
       setErro('Usuário, agência, veículo e data são obrigatórios.'); return false;
     }
-    if (form.status === 'REALIZADA') {
-      if (form.distancia_km === '' || form.consumo_kml === '' || form.valor === '') {
-        setErro('Rota realizada precisa de distância, consumo e valor.'); return false;
-      }
-      if (parseFloat(form.consumo_kml) <= 0) {
-        setErro('O consumo (km/l) deve ser maior que zero.'); return false;
-      }
+    if (form.distancia_km === '' || form.consumo_kml === '' || form.valor === '') {
+      setErro('Informe distância, consumo e valor.'); return false;
+    }
+    if (parseFloat(form.consumo_kml) <= 0) {
+      setErro('O consumo (km/l) deve ser maior que zero.'); return false;
     }
     return true;
   };

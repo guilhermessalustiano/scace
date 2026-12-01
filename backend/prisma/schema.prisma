@@ -62,10 +62,9 @@ model Rota {
   hora_inicio   String
   hora_fim      String
   status        StatusRota @default(REALIZADA)
-  // Rotas canceladas não têm métricas nem valor: ficam nulos
-  distancia_km  Float?
-  consumo_kml   Float?
-  valor         Float?
+  distancia_km  Float
+  consumo_kml   Float
+  valor         Float
 
   usuario Usuario @relation(fields: [fk_usuario], references: [id])
   agencia Agencia @relation(fields: [fk_agencia], references: [id])
