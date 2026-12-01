@@ -27,7 +27,7 @@ async function login(req, res) {
   }
 
   const token = jwt.sign(
-    { id: usuario.id, username: usuario.username, nome: usuario.nome, email: usuario.email },
+    { id: usuario.id, username: usuario.username, nome: usuario.nome, email: usuario.email, papel: usuario.papel },
     SECRET,
     { expiresIn: '30m' }
   );
@@ -39,6 +39,7 @@ async function login(req, res) {
       username: usuario.username,
       nome: usuario.nome,
       email: usuario.email,
+      papel: usuario.papel,
     },
   });
 }

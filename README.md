@@ -43,6 +43,16 @@ docker compose up -d --build
 
 - Sobe o MySQL 8.4, o backend e o frontend (Nginx) em `http://localhost` (porta definida por `HTTP_PORT`).
 - Ao iniciar, o backend aplica as migrations (`prisma migrate deploy`) e, se não houver nenhum usuário, cria o admin definido em `ADMIN_*`.
+
+### Papéis de acesso
+
+| Papel | Pode |
+|---|---|
+| Visualizador | Consultar todas as telas (padrão para novos usuários) |
+| Editor | Tudo do visualizador + cadastrar, editar e excluir rotas, custos, agências e veículos |
+| Administrador | Tudo do editor + gerenciar usuários e seus papéis |
+
+Usuários que já existiam antes da versão 1.1 viram administradores na migration. O sistema não permite rebaixar ou excluir o último administrador.
 - Para HTTPS em um servidor com domínio, defina `DOMAIN` e `COMPOSE_PROFILES=caddy` no `.env`: o Caddy ocupa as portas 80 e 443 e emite o certificado Let's Encrypt automaticamente. Detalhes em [docs/docker-migration.md](docs/docker-migration.md).
 - Os dados ficam no volume `db_data` e sobrevivem a `docker compose down`. **`docker compose down -v` apaga o banco.**
 

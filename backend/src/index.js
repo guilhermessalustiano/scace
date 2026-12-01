@@ -11,6 +11,7 @@ const custosRoutes   = require('./routes/custos');
 const dashboardRoutes = require('./routes/dashboard');
 
 const authMiddleware = require('./../middleware/auth');
+const { escritaExige } = require('./../middleware/papel');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,11 +23,13 @@ app.use(express.json());
 app.use('/api', authRoutes);
 
 // Rotas protegidas
-app.use('/api/usuarios',  authMiddleware, usuariosRoutes);
-app.use('/api/veiculos',  authMiddleware, veiculosRoutes);
-app.use('/api/agencias',  authMiddleware, agenciasRoutes);
-app.use('/api/rotas',     authMiddleware, rotasRoutes);
-app.use('/api/custos',    authMiddleware, custosRoutes);
+// Leitura: qualquer papel. Escrita: EDITOR ou ADMIN. Usuários: só ADMIN escreve
+// (a listagem é filtrada dentro da rota, ver routes/usuarios.js).
+app.use('/api/usuarios',  authMiddleware, escritaExige('ADMIN'),  usuariosRoutes);
+app.use('/api/veiculos',  authMiddleware, escritaExige('EDITOR'), veiculosRoutes);
+app.use('/api/agencias',  authMiddleware, escritaExige('EDITOR'), agenciasRoutes);
+app.use('/api/rotas',     authMiddleware, escritaExige('EDITOR'), rotasRoutes);
+app.use('/api/custos',    authMiddleware, escritaExige('EDITOR'), custosRoutes);
 app.use('/api/dashboard', authMiddleware, dashboardRoutes);
 
 // Health check

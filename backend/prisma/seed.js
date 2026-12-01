@@ -26,6 +26,7 @@ async function main() {
       nome: process.env.ADMIN_NOME || 'Administrador',
       telefone: process.env.ADMIN_TELEFONE || '',
       senha_hash: await bcrypt.hash(ADMIN_PASSWORD, 10),
+      papel: 'ADMIN',
     },
   });
   console.log(`[seed] Usuário admin "${ADMIN_USERNAME}" criado.`);
