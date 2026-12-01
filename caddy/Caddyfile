@@ -1,0 +1,6 @@
+# Proxy reverso com HTTPS automático (Let's Encrypt).
+# DOMAIN vem do .env; o certificado é emitido quando o DNS aponta para o servidor.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
