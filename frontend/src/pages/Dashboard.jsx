@@ -11,6 +11,8 @@ import {
   ChevronRight,
   XCircle,
   Star,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 
 // --- Helpers de data/mês, fora do componente (módulo) ---
@@ -37,6 +39,33 @@ function formatarDataExtenso(data) {
   const mes = String(data.getMonth() + 1).padStart(2, '0');
   const ano = data.getFullYear();
   return `${dia}/${mes}/${ano}`;
+}
+
+// --- Modo protegido: esconde os valores do dashboard (estilo app de banco) ---
+
+const CHAVE_MODO_PROTEGIDO = 'scace:modoProtegido';
+const MASCARA = '••••';
+
+function lerModoProtegido() {
+  try {
+    return localStorage.getItem(CHAVE_MODO_PROTEGIDO) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function salvarModoProtegido(ativo) {
+  try {
+    localStorage.setItem(CHAVE_MODO_PROTEGIDO, ativo ? '1' : '0');
+  } catch {
+    // Sem localStorage (ex.: aba anônima bloqueada): vale só nesta sessão.
+  }
+}
+
+// Mantém o prefixo/sufixo (R$, km, pts) e troca só o número pela máscara.
+function mascarar(texto, oculto, { prefixo = '', sufixo = '' } = {}) {
+  if (!oculto) return texto;
+  return `${prefixo}${MASCARA}${sufixo}`;
 }
 
 // --- Subcomponentes em escopo de módulo (evita remount em cada render) ---
@@ -68,7 +97,7 @@ function SecaoTitulo({ children }) {
   );
 }
 
-function RankingAgencias({ ranking }) {
+function RankingAgencias({ ranking, oculto }) {
   if (!ranking || ranking.length === 0) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -92,7 +121,7 @@ function RankingAgencias({ ranking }) {
                 {item.nome}
               </span>
               <span className="text-sm text-gray-500 dark:text-gray-400">
-                {item.quantidade}
+                {mascarar(item.quantidade, oculto)}
               </span>
             </div>
             <div className="w-full h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
@@ -157,6 +186,13 @@ export default function Dashboard() {
   const [dados, setDados] = useState(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(null);
+  const [oculto, setOculto] = useState(lerModoProtegido);
+
+  const alternarModoProtegido = () => {
+    const novo = !oculto;
+    setOculto(novo);
+    salvarModoProtegido(novo);
+  };
 
   const nomeUsuario = (() => {
     try {
@@ -198,9 +234,21 @@ export default function Dashboard() {
       {/* Cabeçalho */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
-            Olá, {nomeUsuario}
-          </h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">
+              Olá, {nomeUsuario}
+            </h1>
+            <button
+              type="button"
+              onClick={alternarModoProtegido}
+              className="p-1.5 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 dark:text-gray-400 dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors"
+              aria-label={oculto ? 'Mostrar valores' : 'Esconder valores'}
+              aria-pressed={oculto}
+              title={oculto ? 'Mostrar valores' : 'Esconder valores'}
+            >
+              {oculto ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
           <p className="text-gray-500 dark:text-gray-400">
             Hoje é dia {formatarDataExtenso(hoje)}
           </p>
@@ -228,19 +276,23 @@ export default function Dashboard() {
                 <CardMetrica
                   icone={Truck}
                   label="Rotas realizadas neste mês"
-                  valor={dados.entregas.realizadas}
+                  valor={mascarar(dados.entregas.realizadas, oculto)}
                   corIcone="bg-blue-500"
                 />
                 <CardMetrica
                   icone={XCircle}
                   label="Rotas não realizadas (canceladas)"
-                  valor={dados.entregas.naoRealizadas ?? 0}
+                  valor={mascarar(dados.entregas.naoRealizadas ?? 0, oculto)}
                   corIcone="bg-red-500"
                 />
                 <CardMetrica
                   icone={Star}
                   label="Pontuação do mês"
-                  valor={`${(dados.entregas.pontuacao ?? 0).toLocaleString('pt-BR')} pts`}
+                  valor={mascarar(
+                    `${(dados.entregas.pontuacao ?? 0).toLocaleString('pt-BR')} pts`,
+                    oculto,
+                    { sufixo: ' pts' },
+                  )}
                   corIcone="bg-yellow-500"
                   detalhe="Soma dos pontos das rotas realizadas"
                 />
@@ -252,7 +304,7 @@ export default function Dashboard() {
                     Agências com mais rotas realizadas
                   </span>
                 </div>
-                <RankingAgencias ranking={dados.entregas.rankingAgencias} />
+                <RankingAgencias ranking={dados.entregas.rankingAgencias} oculto={oculto} />
               </div>
             </div>
           </section>
@@ -264,19 +316,27 @@ export default function Dashboard() {
               <CardMetrica
                 icone={Gauge}
                 label="Total de KM percorridos"
-                valor={`${dados.combustivel.totalKm.toLocaleString('pt-BR')} km`}
+                valor={mascarar(
+                  `${dados.combustivel.totalKm.toLocaleString('pt-BR')} km`,
+                  oculto,
+                  { sufixo: ' km' },
+                )}
                 corIcone="bg-amber-500"
               />
               <CardMetrica
                 icone={TrendingUp}
                 label="Média de consumo"
-                valor={`${dados.combustivel.mediaConsumoKml.toLocaleString('pt-BR')} km/l`}
+                valor={mascarar(
+                  `${dados.combustivel.mediaConsumoKml.toLocaleString('pt-BR')} km/l`,
+                  oculto,
+                  { sufixo: ' km/l' },
+                )}
                 corIcone="bg-emerald-500"
               />
               <CardMetrica
                 icone={Fuel}
                 label="Gasto com combustível"
-                valor={formatarMoeda(dados.combustivel.gastoTotal)}
+                valor={mascarar(formatarMoeda(dados.combustivel.gastoTotal), oculto, { prefixo: 'R$ ' })}
                 corIcone="bg-orange-500"
               />
             </div>
@@ -289,10 +349,10 @@ export default function Dashboard() {
               <CardMetrica
                 icone={Wallet}
                 label="Faturamento bruto no mês"
-                valor={formatarMoeda(dados.financeiro.faturamentoBruto)}
+                valor={mascarar(formatarMoeda(dados.financeiro.faturamentoBruto), oculto, { prefixo: 'R$ ' })}
                 corIcone="bg-indigo-500"
                 detalhe={
-                  dados.financeiro.bonus > 0
+                  dados.financeiro.bonus > 0 && !oculto
                     ? `Rotas ${formatarMoeda(dados.financeiro.faturamentoRotas)} + bônus ${formatarMoeda(dados.financeiro.bonus)}`
                     : null
                 }
@@ -300,7 +360,7 @@ export default function Dashboard() {
               <CardMetrica
                 icone={Wallet}
                 label="Faturamento líquido no mês"
-                valor={formatarMoeda(dados.financeiro.faturamentoLiquido)}
+                valor={mascarar(formatarMoeda(dados.financeiro.faturamentoLiquido), oculto, { prefixo: 'R$ ' })}
                 corIcone="bg-teal-500"
               />
             </div>
