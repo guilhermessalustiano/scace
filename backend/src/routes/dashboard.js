@@ -47,16 +47,22 @@ router.get('/', async (req, res) => {
     // Pontuação do mês: soma dos pontos das rotas realizadas.
     const pontuacaoTotal = realizadas.reduce((soma, r) => soma + (r.pontuacao || 0), 0);
 
-    // Ranking de agências (quantidade de rotas por agência)
-    const contagemPorAgencia = {};
-    for (const rota of realizadas) {
-      const nomeAgencia = rota.agencia?.nome || 'Desconhecida';
-      contagemPorAgencia[nomeAgencia] = (contagemPorAgencia[nomeAgencia] || 0) + 1;
-    }
-    const rankingAgencias = Object.entries(contagemPorAgencia)
-      .map(([nome, quantidade]) => ({ nome, quantidade }))
-      .sort((a, b) => b.quantidade - a.quantidade)
-      .slice(0, 5); // top 5
+    // Ranking de agências (top 5 por quantidade de rotas)
+    const rankingPorAgencia = (lista) => {
+      const contagem = {};
+      for (const rota of lista) {
+        const nomeAgencia = rota.agencia?.nome || 'Desconhecida';
+        contagem[nomeAgencia] = (contagem[nomeAgencia] || 0) + 1;
+      }
+      return Object.entries(contagem)
+        .map(([nome, quantidade]) => ({ nome, quantidade }))
+        .sort((a, b) => b.quantidade - a.quantidade)
+        .slice(0, 5);
+    };
+    const rankingAgencias = rankingPorAgencia(realizadas);
+    const rankingAgenciasCanceladas = rankingPorAgencia(
+      rotas.filter((r) => r.status === 'CANCELADA')
+    );
 
     // --- Combustível ---
     const totalKm = rotas.reduce((soma, r) => soma + (r.distancia_km || 0), 0);
@@ -89,6 +95,7 @@ router.get('/', async (req, res) => {
         naoRealizadas: entregasNaoRealizadas,
         pontuacao: pontuacaoTotal,
         rankingAgencias,
+        rankingAgenciasCanceladas,
       },
       combustivel: {
         totalKm: Number(totalKm.toFixed(2)),

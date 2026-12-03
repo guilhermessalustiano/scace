@@ -97,11 +97,16 @@ function SecaoTitulo({ children }) {
   );
 }
 
-function RankingAgencias({ ranking, oculto }) {
+function RankingAgencias({
+  ranking,
+  oculto,
+  corBarra = 'bg-blue-500',
+  mensagemVazia = 'Nenhuma rota registrada neste mês.',
+}) {
   if (!ranking || ranking.length === 0) {
     return (
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        Nenhuma rota registrada neste mês.
+        {mensagemVazia}
       </p>
     );
   }
@@ -126,7 +131,7 @@ function RankingAgencias({ ranking, oculto }) {
             </div>
             <div className="w-full h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
               <div
-                className="h-full bg-blue-500 rounded-full"
+                className={`h-full ${corBarra} rounded-full`}
                 style={{ width: `${(item.quantidade / maiorQuantidade) * 100}%` }}
               />
             </div>
@@ -297,14 +302,30 @@ export default function Dashboard() {
                   detalhe="Soma dos pontos das rotas realizadas"
                 />
               </div>
-              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <MapPin size={18} className="text-gray-500 dark:text-gray-400" />
-                  <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                    Agências com mais rotas realizadas
-                  </span>
+              <div className="flex flex-col gap-4">
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-4">
+                    <MapPin size={18} className="text-gray-500 dark:text-gray-400" />
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Agências com mais rotas realizadas
+                    </span>
+                  </div>
+                  <RankingAgencias ranking={dados.entregas.rankingAgencias} oculto={oculto} />
                 </div>
-                <RankingAgencias ranking={dados.entregas.rankingAgencias} oculto={oculto} />
+                <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl p-5 shadow-sm">
+                  <div className="flex items-center gap-2 mb-4">
+                    <MapPin size={18} className="text-gray-500 dark:text-gray-400" />
+                    <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                      Agências com mais rotas canceladas
+                    </span>
+                  </div>
+                  <RankingAgencias
+                    ranking={dados.entregas.rankingAgenciasCanceladas}
+                    oculto={oculto}
+                    corBarra="bg-red-500"
+                    mensagemVazia="Nenhuma rota cancelada neste mês."
+                  />
+                </div>
               </div>
             </div>
           </section>
